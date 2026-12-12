@@ -1,16 +1,18 @@
-import DefaultTheme from 'vitepress/theme-without-fonts'
 import type { Theme } from 'vitepress'
 import { onContentUpdated, useData } from 'vitepress'
+import { VPBadge } from 'vitepress/theme-without-fonts'
 import mediumZoom from 'medium-zoom'
 import BlogLayout from './components/BlogLayout.vue'
+import MermaidChart from './components/MermaidChart.vue'
 import HomePage from './components/HomePage.vue'
 import './journal.css'
 
 export default {
-  extends: DefaultTheme,
   Layout: BlogLayout,
   enhanceApp({ app }) {
-    app.component('HomePage', HomePage)
+    for (const [name, component] of Object.entries({ Badge: VPBadge, MermaidChart, HomePage })) {
+      app.component(name, component)
+    }
   },
   setup() {
     const { frontmatter } = useData()

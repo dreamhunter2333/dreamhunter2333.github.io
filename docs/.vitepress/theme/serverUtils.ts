@@ -1,11 +1,44 @@
 import path from 'node:path'
 import fs from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
+import { imageSize } from 'image-size'
+import { findProp, NodeTypes, type NodeTransform } from '@vue/compiler-core'
 import matter from 'gray-matter'
 import { Feed, type FeedOptions } from 'feed'
 import type { Entry } from './type'
+import { comparePosts, postDate } from './utils/posts'
+
+export const sizeImages = (base: string): NodeTransform => (node) => {
+  if (node.type !== NodeTypes.ELEMENT || node.tag !== 'img') return
+  const src = findProp(node, 'src')
+  if (src?.type !== NodeTypes.ATTRIBUTE || !src.value) return
+  const file = src.value.content
+  if (!file.startsWith('/') || file.startsWith('//')) return
+  src.value.content = base + file.slice(1)
+  if (!/^\/(imgs|pic)\/[^?#]+\.(png|jpe?g|gif)$/i.test(file) || file.includes('..')) return
+
+  const loc = node.loc
+  const add = (name: string, content: string) => {
+    node.props.push({ type: NodeTypes.ATTRIBUTE, name, nameLoc: loc, loc, value: { type: NodeTypes.TEXT, content, loc } })
+  }
+  if (!findProp(node, 'loading')) add('loading', 'lazy')
+  if (findProp(node, 'height')) return
+  const widthAttr = findProp(node, 'width')
+  if (widthAttr && (widthAttr.type !== NodeTypes.ATTRIBUTE || !Number(widthAttr.value?.content))) return
+  let size
+  try {
+    size = imageSize(readFileSync('docs/public' + file))
+  } catch (error) {
+    console.warn(`跳过图片尺寸计算 ${file}`, String(error))
+    return
+  }
+  const { width, height } = size
+  if (!widthAttr) add('width', String(width))
+  add('height', String(Math.round(height * Number(widthAttr?.value?.content ?? width) / width)))
+}
 
 function byDate(a: Entry, b: Entry) {
-  return b.frontMatter.date.localeCompare(a.frontMatter.date)
+  return comparePosts(a.frontMatter.date, a.regularPath, b.frontMatter.date, b.regularPath)
 }
 
 function names(value: unknown): string[] {
@@ -18,9 +51,7 @@ async function readCollection(folder: 'posts' | 'projects' | 'workshop') {
   for await (const file of fs.glob(`docs/${folder}/**/*.md`)) {
     if (path.basename(file) === 'README.md') continue
     const { data } = matter(await fs.readFile(file, 'utf8'))
-    const date = data.date instanceof Date
-      ? data.date.toISOString().slice(0, 19).replace('T', ' ')
-      : data.date
+    const date = postDate(data.date)
     if (typeof date !== 'string' || !/^\d{4}-\d\d-\d\d( \d\d:\d\d:\d\d)?$/.test(date)) {
       throw new Error(`${file} 的 date 应为 YYYY-MM-DD 或 YYYY-MM-DD HH:mm:ss`)
     }

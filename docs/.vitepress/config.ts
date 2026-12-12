@@ -1,27 +1,44 @@
 import process from 'node:process'
 import matter from 'gray-matter'
 import { defineConfig } from 'vitepress'
-import { withMermaid } from 'vitepress-plugin-mermaid'
 import { withPwa } from '@vite-pwa/vitepress'
-import { getCustomConfig, generateRSS } from './theme/serverUtils'
+import { getCustomConfig, generateRSS, sizeImages } from './theme/serverUtils'
 import type { CustomThemeConfig } from './theme/type'
 
 const { data: site } = matter.read('docs/_data/site.md')
 const hostname = process.env.PAGES_URL || 'https://dreamhunter2333.com'
 const base = new URL(hostname + '/').pathname
 
-export default withPwa(withMermaid(defineConfig<CustomThemeConfig>({
+export default withPwa(defineConfig<CustomThemeConfig>({
   base,
   lang: 'zh-CN',
   ignoreDeadLinks: ['http://localhost:8089'],
   srcExclude: ['_data/**', 'projects/**/*.md', 'workshop/**/*.md'],
-  markdown: { headers: { level: [2] } },
+  metaChunk: true,
+  lastUpdated: true,
+  markdown: {
+    headers: { level: [2] },
+    config(md) {
+      const fence = md.renderer.rules.fence!
+      md.renderer.rules.fence = (...args) => {
+        const [tokens, index] = args
+        const token = tokens[index]
+        if (token.info.trim() !== 'mermaid') return fence(...args)
+        return `<MermaidChart graph="${encodeURIComponent(token.content)}" />`
+      }
+    }
+  },
+  vue: {
+    template: {
+      transformAssetUrls: { includeAbsolute: false },
+      compilerOptions: { nodeTransforms: [sizeImages(base)] }
+    }
+  },
   scrollOffset: 22,
   title: site.title,
   description: site.description,
   vite: {
-    ssr: { noExternal: ['mermaid', 'vitepress-plugin-mermaid'] },
-    optimizeDeps: { include: ['mermaid', 'dayjs'] }
+    resolve: { alias: { mermaid: 'mermaid/dist/mermaid.esm.min.mjs' } }
   },
   head: [
     ['link', { rel: 'icon', href: base + 'favicon.ico' }],
@@ -67,7 +84,14 @@ export default withPwa(withMermaid(defineConfig<CustomThemeConfig>({
     labels: site.labels,
     search: {
       provider: 'local',
-      options: { translations: site.search }
+      options: {
+        translations: site.search,
+        _render(src, env, md) {
+          const tokens = md.parse(src, env)
+          if (env.frontmatter?.search === false) return ''
+          return md.renderer.render(tokens, { ...md.options, highlight: undefined }, env)
+        }
+      }
     },
     socialLinks: [
       ...site.socialLinks,
@@ -81,4 +105,4 @@ export default withPwa(withMermaid(defineConfig<CustomThemeConfig>({
     ]
   },
   sitemap: { hostname: hostname + '/' }
-})))
+}))

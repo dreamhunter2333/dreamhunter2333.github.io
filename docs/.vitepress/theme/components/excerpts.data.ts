@@ -1,14 +1,19 @@
 import { createContentLoader, createMarkdownRenderer } from 'vitepress'
+import { comparePosts, homePostLimit } from '../utils/posts'
 
 declare const data: Record<string, string>
 export { data }
 
 export default createContentLoader('posts/**/*.md', {
   includeSrc: true,
+  globOptions: { ignore: ['**/README.md'] },
   async transform(pages) {
     const md = await createMarkdownRenderer('docs')
     const excerpts: Record<string, string> = {}
-    for (const { url, src, frontmatter } of pages) {
+    const recent = pages
+      .sort((a, b) => comparePosts(a.frontmatter.date, a.url, b.frontmatter.date, b.url))
+      .slice(0, homePostLimit)
+    for (const { url, src, frontmatter } of recent) {
       if (!src || frontmatter.description) continue
       const tokens = md.parse(src, {})
       for (const [index, token] of tokens.entries()) {

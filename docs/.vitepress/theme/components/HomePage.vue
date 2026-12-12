@@ -2,6 +2,7 @@
 import { useData, withBase } from 'vitepress'
 import type { CustomThemeConfig } from '../type'
 import { archiveUrl } from '../utils/filters'
+import { homePostLimit } from '../utils/posts'
 import { data as excerpts } from './excerpts.data'
 
 const { theme } = useData<CustomThemeConfig>()
@@ -10,7 +11,7 @@ const { labels, posts, recentWorks: works } = theme.value
 
 <template>
   <div class="journal">
-    <article v-for="{ regularPath, frontMatter: post } in posts.slice(0, 6)" :key="regularPath">
+    <article v-for="{ regularPath, frontMatter: post } in posts.slice(0, homePostLimit)" :key="regularPath">
       <time :datetime="post.date.slice(0, 10)">
         <b>{{ post.date.slice(5, 10).replace('-', '.') }}</b>
         {{ post.date.slice(0, 4) }}

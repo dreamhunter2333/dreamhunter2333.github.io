@@ -29,3 +29,9 @@ bun run new
 # 或
 bun run new -- 分类 "标题" [slug]
 ```
+
+## 发布
+
+推送到 `dreamhunter2333/dreamhunter2333.github.io` 的 `main` 分支后，GitHub Actions 自动构建并发布到 [dreamhunter2333.com](https://dreamhunter2333.com/)。域名在该仓库的 Pages 设置中管理。
+
+Giscus 继续使用 `dreamhunter2333/dreamhunter-blog` 的 Discussions，保留原有评论。

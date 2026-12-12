@@ -19,7 +19,12 @@ const icons: Record<string, string> = {
 const { theme, site, isDark, page, frontmatter } = useData<CustomThemeConfig>()
 const router = useRouter()
 const home = withBase('/')
-const { posts, labels } = theme.value
+const { posts, projects, workshops, labels } = theme.value
+const counts: Record<string, number> = {
+  posts: posts.length,
+  projects: projects.length,
+  workshops: workshops.length
+}
 const layout = computed(() => {
   if (page.value.isNotFound) return 'missing'
   return frontmatter.value.layout || 'post'
@@ -67,7 +72,7 @@ function goBack() {
               <circle v-if="item.layout === 'about'" cx="12" cy="7" r="4" />
               <path :d="icons[item.layout]" />
             </svg>
-            {{ item.text }} <small v-if="item.layout === 'posts'">{{ posts.length }}</small>
+            {{ item.text }} <small v-if="item.layout in counts">{{ counts[item.layout] }}</small>
           </a>
         </nav>
       </header>

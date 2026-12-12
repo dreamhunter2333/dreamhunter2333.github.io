@@ -1,7 +1,7 @@
 ---
 type: project
-title: CloudFlare Temp Email
-description: CloudFlare free temp domain email 免费收发 临时域名邮箱 支持附件 IMAP SMTP TelegramBot
+title: Cloudflare Temp Email
+description: 在 Cloudflare Workers 上用自己的域名搭建临时邮箱，支持收发附件、IMAP、SMTP、Telegram 和 AI 邮件摘要。
 date: '2023-08-15'
 tags:
   - Vue

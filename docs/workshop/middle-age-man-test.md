@@ -7,6 +7,7 @@ tags:
   - Quiz
   - Fun
   - Interactive
+github: https://github.com/awsl-project/middle-age-man-test
 demo: https://middle-age-man-test.awsl.icu/
 featured: true
 ---

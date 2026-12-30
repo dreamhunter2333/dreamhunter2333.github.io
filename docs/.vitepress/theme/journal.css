@@ -285,6 +285,9 @@ button[aria-expanded="true"] .vpi-chevron-down { rotate: 180deg; }
 .vp-doc pre { overflow-x: auto; }
 .vp-doc table, .vp-doc .mermaid { max-width: 100%; overflow-x: auto; }
 .vp-doc img { height: auto; border-radius: 5px; margin-block: 20px; }
+.vp-doc .img-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-block: 20px; }
+.vp-doc .img-row > img { flex: 0 0 auto; width: calc(50% - 5px); max-width: 100%; height: auto !important; margin-block: 0; }
+.vp-doc .img-row:has(> img:nth-child(3):last-child) > img { width: calc((100% - 20px) / 3); }
 .medium-zoom-overlay { z-index: 100; }
 .medium-zoom-image--opened { z-index: 101; }
 .adjacent { display: flex; border-block: 1px dashed var(--rule); gap: 22px; margin-top: 46px; padding-block: 24px; }
